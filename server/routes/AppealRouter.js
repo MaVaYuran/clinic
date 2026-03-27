@@ -1,18 +1,29 @@
 const express = require('express');
-const Appeal = require('../models/Appeal');
 const auth = require('../middlewares/auth');
+const { addAppeal, getAppeals } = require('../controllers/appeal-controller');
 
 const router = express.Router();
 
-router.get('/', async (req, res) => {
-  const appeals = await Appeal.find();
-  res.status(200).json(appeals);
+router.get('/', auth, async (req, res) => {
+  try {
+    const { sort = 'По имени', order = 'asc', page = 1, limit = 4 } = req.query;
+    const appealsData = await getAppeals(
+      sort,
+      order,
+      parseInt(page, 10),
+      parseInt(limit, 10),
+    );
+    res.status(200).json(appealsData);
+  } catch (error) {
+    console.error('Fetching appeals error:', error.message);
+    res.status(500).json({ error: 'Failed to fetch appeals' });
+  }
 });
 
-router.post('/new', auth, async (req, res) => {
+router.post('/new', async (req, res) => {
   const { name, phone, appealText } = req.body;
   try {
-    const newAppeal = await Appeal.create({ name, phone, appealText });
+    const newAppeal = await addAppeal({ name, phone, appealText });
     res.status(201).json(newAppeal);
   } catch (error) {
     console.error('Creating error', error.message);

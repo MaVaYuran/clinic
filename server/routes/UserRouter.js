@@ -5,9 +5,8 @@ const express = require('express');
 const router = express.Router();
 
 router.post('/login', async (req, res) => {
-  const { email, password } = req.body;
   try {
-    const token = await loginUser(email, password);
+    const token = await loginUser(req.body.email, req.body.password);
     res
       .cookie('token', token, { httpOnly: true })
       .json({ error: null, data: req.body.email });
@@ -17,8 +16,8 @@ router.post('/login', async (req, res) => {
 });
 
 router.post('/logout', (req, res) => {
-  res.cookie('token', '', { httpOnly: true });
-  res.redirect('/login');
+  res.clearCookie('token', { httpOnly: true });
+  res.status(200).json({ message: 'Logged out successfully' });
 });
 
 module.exports = router;

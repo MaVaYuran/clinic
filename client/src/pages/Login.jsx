@@ -41,10 +41,11 @@ export const Login = () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
+        credentials: 'include',
       });
       const result = await response.json();
 
-      if (!result) {
+      if (result.error) {
         throw new Error('Ошибка получения данных');
       }
       navigate('/appeals');

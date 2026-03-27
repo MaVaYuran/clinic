@@ -3,15 +3,19 @@ const JWT_SECRET = process.env.JWT_SECRET;
 
 function auth(req, res, next) {
   const token = req.cookies.token;
+  if (!token) {
+    return res.redirect('/login');
+  }
 
   try {
-    verifiedResult = jwt.verify(token, JWT_SECRET);
+    const verifiedResult = jwt.verify(token, JWT_SECRET);
     req.user = {
       email: verifiedResult.email,
     };
     next();
   } catch (error) {
-    res.send({ error: error.message || 'JWT verification error' });
+    console.error('JWT verification error', error);
+    res.clearCookie('token');
     res.redirect('/login');
   }
 }
