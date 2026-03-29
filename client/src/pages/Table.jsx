@@ -19,7 +19,13 @@ export const Table = () => {
     try {
       const response = await fetch(
         `http://localhost:3002/appeals?sort=${sortValue}&order=${order}&page=${currentPage}&limit=${ITEMS_LIMIT}`,
+        { credentials: 'include' },
       );
+
+      if (response.status === 401) {
+        navigate('/login');
+        return;
+      }
 
       if (!response.ok) {
         throw new Error('Net response was not ok');

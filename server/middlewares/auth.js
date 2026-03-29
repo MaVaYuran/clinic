@@ -4,7 +4,9 @@ const JWT_SECRET = process.env.JWT_SECRET;
 function auth(req, res, next) {
   const token = req.cookies.token;
   if (!token) {
-    return res.redirect('/login');
+    return res
+      .status(401)
+      .json({ error: 'Unauthorized', message: 'No tocken provided' });
   }
 
   try {
@@ -14,9 +16,8 @@ function auth(req, res, next) {
     };
     next();
   } catch (error) {
-    console.error('JWT verification error', error);
+    res.json({ error: 'JWT verification error' });
     res.clearCookie('token');
-    res.redirect('/login');
   }
 }
 

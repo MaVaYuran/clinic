@@ -8,7 +8,7 @@ router.post('/login', async (req, res) => {
   try {
     const token = await loginUser(req.body.email, req.body.password);
     res
-      .cookie('token', token, { httpOnly: true })
+      .cookie('token', token, { httpOnly: true, sameSite: 'lax' })
       .json({ error: null, data: req.body.email });
   } catch (error) {
     res.status(400).json({ error: error.message });
